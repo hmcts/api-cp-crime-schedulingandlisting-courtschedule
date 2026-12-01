@@ -27,5 +27,12 @@ apis = {
   }
 }
 
-# Connectivity test only: no CP token exchange.
-token_exchange = null
+# Swap the consumer's stg token for a CP token before calling SIT.
+token_exchange = {
+  tenant_id = "e2995d11-9947-4e78-9de6-d44e0603518e" # CP nonlive (mdv), serves SIT
+  audience  = "b69a4519-354b-481b-88a5-65ab7c83273e" # spn_amp_api_slc_publisher (mdv)
+  # "<external consumer client ID>" = "<backend-access app client ID>"
+  client_map = {
+    "e5b947ce-a761-4373-a437-2e21447d4808" = "7b4c0825-444b-42fd-a2a1-08316b566194" # amp-test-external-client (stg) => amp-cpaccess-consumer-preview
+  }
+}
