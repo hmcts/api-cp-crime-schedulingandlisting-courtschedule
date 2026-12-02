@@ -23,22 +23,45 @@ locals {
     },
   ]
 
+  correlation_id_request_header = {
+    name        = "X-Correlation-Id"
+    in          = "header"
+    required    = false
+    description = "Optional ID to trace this request. One is generated when it is not sent."
+    schema      = { type = "string" }
+  }
+  correlation_id_response_headers = {
+    "X-Correlation-Id" = {
+      description = "The request's correlation ID: the one sent, or the one generated."
+      schema      = { type = "string" }
+    }
+  }
+
   http_methods = ["get", "put", "post", "delete", "patch", "head", "options"]
 
   import_specs = {
     for api_key, api in var.apis :
-    api_key => api.try_it_auth_headers ? yamlencode(merge(local.api_specs[api_key], {
+    api_key => yamlencode(merge(local.api_specs[api_key], {
       paths = {
         for path, item in local.api_specs[api_key].paths : path => merge(
           { for key, value in item : key => value if !contains(local.http_methods, key) },
           {
             for method, operation in item : method => merge(operation, {
-              parameters = concat(try(operation.parameters, []), local.try_it_headers)
+              parameters = concat(
+                try(operation.parameters, []),
+                [local.correlation_id_request_header],
+                [for header in local.try_it_headers : header if api.try_it_auth_headers]
+              )
+              responses = {
+                for status, response in operation.responses : status => merge(response, {
+                  headers = merge(try(response.headers, {}), local.correlation_id_response_headers)
+                })
+              }
             }) if contains(local.http_methods, method)
           }
         )
       }
-    })) : file(api.openapi_spec_path)
+    }))
   }
 }
 
