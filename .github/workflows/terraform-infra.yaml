@@ -90,6 +90,7 @@ jobs:
           base: base/src/main/resources/openapi/openapi-spec.yml
           revision: src/main/resources/openapi/openapi-spec.yml
           fail-on: ERR
+          err-ignore: .github/oasdiff-err-ignore.txt
           # Keep the specs in CI: no upload to oasdiff.com and no PR comment.
           review: false
           github-token: ""

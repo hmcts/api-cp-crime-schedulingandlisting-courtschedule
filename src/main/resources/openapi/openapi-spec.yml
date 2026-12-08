@@ -24,6 +24,9 @@ info:
     name: MIT
     url: 'https://opensource.org/licenses/MIT'
 
+security:
+  - bearerAuth: [ ]
+
 tags:
   - name: Court Schedule
     description: Court Schedule API
@@ -89,6 +92,12 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
 
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
   schemas:
     CourtSchedule:
       type: object
