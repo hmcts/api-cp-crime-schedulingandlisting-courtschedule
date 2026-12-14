@@ -60,6 +60,11 @@ class ApiPolicyTest {
         throw new AssertionError("inbound has no <" + tagName + ">");
     }
 
+    @Test
+    void inbound_should_not_return_a_response_itself_so_a_401_reaches_the_global_policy() {
+        assertThat(policy.getElementsByTagName("return-response").getLength()).isZero();
+    }
+
     private Element sectionNamed(final String name) {
         return (Element) policy.getElementsByTagName(name).item(0);
     }
