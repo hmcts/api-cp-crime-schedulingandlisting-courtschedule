@@ -18,12 +18,21 @@ apis = {
     openapi_spec_path = "../../src/main/resources/openapi/openapi-spec.yml"
     display_name      = "Crime Scheduling and Listing Schedule API (slc)"
     path              = "amp/slc"
-    service_host      = "prdamp01-appgw.prd.lv.cjscp"
+    service_host      = "ccp-marketplace.prd.lv.cjscp"
     service_path      = "/slc"
     revision          = "1"
     required_roles    = ["app.read"]
   }
 }
 
-# Token exchange is off here until the APIM identity and CP-access apps exist for this environment.
-token_exchange = null
+# Swap the consumer's prod token for a CP live token before calling prd, which trusts CP live tokens only.
+token_exchange = {
+  tenant_id = "77f54315-6dde-4fe7-9e17-74762c3eb096" # CP live (mpd), serves prd
+  audience  = "c792786f-f859-48c8-b4c3-8399fdc8ab1c" # spn_amp_api_slc_publisher (mpd)
+  # "<external consumer client ID>" = "<backend-access app client ID>"
+  client_map = {
+    "d932c612-2739-4852-911d-d02bec443e2a" = "c646f422-3667-4e7b-b21d-093a6c73c207" # amp-test-external-client (prod) => amp-cpaccess-consumer-prod
+  }
+  # Live directory: never forward an unmapped consumer's prod token to prd; answer 403 instead.
+  reject_unmapped = true
+}
