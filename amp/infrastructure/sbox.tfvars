@@ -30,7 +30,7 @@ apis = {
     # Pre-filled Authorization and Accept boxes in the portal's Try it (see apis.tf).
     try_it_auth_headers = true
     # One API-scoped subscription per consumer, key stored in kvspsplatformsbox.
-    consumers = ["amp-test-external-client"]
+    consumers = ["amp-test-external-client", "amp-hmpps-client"]
   }
 }
 
