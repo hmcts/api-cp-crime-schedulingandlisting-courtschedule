@@ -152,10 +152,11 @@ variable "token_exchange" {
     audience = string
     # The only place a client's IDs are listed. Keyed by client name, the same name used in an API's consumers.
     clients = optional(map(object({
-      # External client ID (the token's azp).
-      client_id = string
-      # Client ID of that client's backend-access app.
-      backend_app_id = string
+      # Client ID of the client's app in AMP's tenant (external-entra-id): the azp of the token it calls APIM with.
+      amp_client_id = string
+      # Client ID of the client's app in the producer's tenant (its CP-access app). APIM exchanges the
+      # token for one issued to this app before calling the backend.
+      producer_client_id = string
     })), {})
     # true: every client must call with its own subscription key; any other call gets 403, including
     # from clients missing from clients. Set false only until an environment's clients have their own keys.
@@ -170,18 +171,18 @@ variable "token_exchange" {
     condition = var.token_exchange == null || alltrue([
       for id in concat(
         [try(var.token_exchange.tenant_id, ""), try(var.token_exchange.audience, "")],
-        flatten([for client in values(try(var.token_exchange.clients, {})) : [client.client_id, client.backend_app_id]])
+        flatten([for client in values(try(var.token_exchange.clients, {})) : [client.amp_client_id, client.producer_client_id]])
       ) : can(regex("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", id))
     ])
-    error_message = "token_exchange tenant_id, audience and every client's client_id and backend_app_id must be lower-case GUIDs."
+    error_message = "token_exchange tenant_id, audience and every client's amp_client_id and producer_client_id must be lower-case GUIDs."
   }
 
   validation {
     condition = (
-      length(distinct([for client in values(try(var.token_exchange.clients, {})) : client.client_id])) ==
+      length(distinct([for client in values(try(var.token_exchange.clients, {})) : client.amp_client_id])) ==
       length(try(var.token_exchange.clients, {}))
     )
-    error_message = "Each token_exchange client must have a different client_id."
+    error_message = "Each token_exchange client must have a different amp_client_id."
   }
 
   # Otherwise the policy would refuse every call from the missing client.

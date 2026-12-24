@@ -31,8 +31,8 @@ token_exchange = {
   audience  = "c792786f-f859-48c8-b4c3-8399fdc8ab1c" # spn_amp_api_slc_publisher (mpd)
   clients = {
     amp-test-external-client = {
-      client_id      = "e5b947ce-a761-4373-a437-2e21447d4808" # stg
-      backend_app_id = "ef4a0734-74dc-463f-80e0-a960cac8054b" # amp-cpaccess-consumer-aat
+      amp_client_id      = "e5b947ce-a761-4373-a437-2e21447d4808" # stg
+      producer_client_id = "ef4a0734-74dc-463f-80e0-a960cac8054b" # amp-cpaccess-consumer-aat
     }
   }
   # No per-client subscriptions here yet. Add consumers and subscription_key_vault_name, give clients

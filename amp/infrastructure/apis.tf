@@ -110,9 +110,9 @@ resource "azurerm_api_management_api_policy" "api_policy" {
     # subscription can choose. Empty when the client has no subscription to this API, which matches no call.
     token_exchange_clients = [
       for name, client in try(var.token_exchange.clients, {}) : {
-        client_id       = client.client_id
-        backend_app_id  = client.backend_app_id
-        subscription_id = try(azurerm_api_management_subscription.api_subscriptions["${name}:${each.key}"].subscription_id, "")
+        amp_client_id      = client.amp_client_id
+        producer_client_id = client.producer_client_id
+        subscription_id    = try(azurerm_api_management_subscription.api_subscriptions["${name}:${each.key}"].subscription_id, "")
       }
     ]
   })
