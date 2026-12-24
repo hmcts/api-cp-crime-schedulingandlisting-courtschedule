@@ -45,10 +45,20 @@ entra_token_helper = {
 token_exchange = {
   tenant_id = "e2995d11-9947-4e78-9de6-d44e0603518e" # CP nonlive (mdv)
   audience  = "b69a4519-354b-481b-88a5-65ab7c83273e" # spn_amp_api_slc_publisher (mdv)
-  # "<external consumer client ID>" = "<backend-access app client ID>"
-  client_map = {
-    "378a2954-c99b-4f8d-a35b-e0e70ecd3ea5" = "6e2b811a-29f0-40a3-9af8-2ad42c62d0cd" # amp-test-external-client => amp-cpaccess-consumer-poc-sbox
-    "e00d965d-b6f6-4e9a-8310-a45d3afd35ff" = "8907e6a8-bde5-471b-bbf4-5116e51e503e" # amp-hmpps-client => amp-cpaccess-hmpps-sbox
-    "2b567a2d-4fc6-408f-afbe-ee11b93bf5cd" = "f89ec8a4-edfe-4d82-9b2a-c014077cae37" # amp-case-readiness-client => amp-cpaccess-case-readiness-sbox
+  clients = {
+    amp-test-external-client = {
+      client_id      = "378a2954-c99b-4f8d-a35b-e0e70ecd3ea5"
+      backend_app_id = "6e2b811a-29f0-40a3-9af8-2ad42c62d0cd" # amp-cpaccess-consumer-poc-sbox
+    }
+    amp-hmpps-client = {
+      client_id      = "e00d965d-b6f6-4e9a-8310-a45d3afd35ff"
+      backend_app_id = "8907e6a8-bde5-471b-bbf4-5116e51e503e" # amp-cpaccess-hmpps-sbox
+    }
+    amp-case-readiness-client = {
+      client_id      = "2b567a2d-4fc6-408f-afbe-ee11b93bf5cd"
+      backend_app_id = "f89ec8a4-edfe-4d82-9b2a-c014077cae37" # amp-cpaccess-case-readiness-sbox
+    }
   }
+  # Every client must call with its own subscription key (see consumers above), otherwise it gets 403.
+  require_own_key = true
 }
