@@ -105,6 +105,8 @@ resource "azurerm_api_management_api_policy" "api_policy" {
     token_exchange_audience        = try(var.token_exchange.audience, "")
     token_exchange_client_map      = try(var.token_exchange.client_map, {})
     token_exchange_reject_unmapped = try(var.token_exchange.reject_unmapped, false)
+    token_exchange_client_names    = try(var.token_exchange.client_names, {})
+    api_key                        = each.key
   })
 
   depends_on = [module.apis]
