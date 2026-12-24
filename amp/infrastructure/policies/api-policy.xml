@@ -35,6 +35,22 @@
 %{ endfor ~}
         </choose>
 %{ endif ~}
+%{ if length(token_exchange_client_names) > 0 ~}
+        <!-- Refuse a listed client that calls with another client's subscription key. -->
+        <choose>
+%{ for ext_client_id, consumer in token_exchange_client_names ~}
+            <when condition="@(((Jwt)context.Variables[&quot;extJwt&quot;]).Claims.GetValueOrDefault(&quot;azp&quot;, &quot;&quot;) == &quot;${ext_client_id}&quot; &amp;&amp; context.Subscription?.Name != &quot;${consumer}:${api_key}&quot;)">
+                <return-response>
+                    <set-status code="403" reason="Forbidden" />
+                    <set-header name="Content-Type" exists-action="override">
+                        <value>application/json</value>
+                    </set-header>
+                    <set-body>{"error":"The subscription key does not belong to this client."}</set-body>
+                </return-response>
+            </when>
+%{ endfor ~}
+        </choose>
+%{ endif ~}
 %{ if token_exchange_reject_unmapped ~}
         <set-variable name="tokenExchangeRejectUnmapped" value="@(true)" />
 %{ endif ~}

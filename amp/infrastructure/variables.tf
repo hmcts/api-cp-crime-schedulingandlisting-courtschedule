@@ -155,6 +155,9 @@ variable "token_exchange" {
     # true: a consumer missing from client_map gets 403. false: its request is forwarded unchanged,
     # with the external token.
     reject_unmapped = optional(bool, false)
+    # External client ID (azp) => consumer name. A listed client must call with its own
+    # "<consumer>:<api key>" subscription, otherwise it gets 403. Unlisted clients are not checked.
+    client_names = optional(map(string), {})
   })
   default = null
 
@@ -164,5 +167,20 @@ variable "token_exchange" {
       [for k, v in try(var.token_exchange.client_map, {}) : can(regex("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", k)) && can(regex("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", v))]
     ))
     error_message = "token_exchange tenant_id, audience and every client_map key and value must be lower-case GUIDs."
+  }
+
+  validation {
+    condition     = alltrue([for id in keys(try(var.token_exchange.client_names, {})) : contains(keys(var.token_exchange.client_map), id)])
+    error_message = "Every token_exchange client_names key must also be a client_map key."
+  }
+
+  # Without its own subscription, a listed client would always get 403.
+  validation {
+    condition = alltrue(flatten([
+      for name in values(try(var.token_exchange.client_names, {})) : [
+        for api in values(var.apis) : contains(api.consumers, name)
+      ]
+    ]))
+    error_message = "Every token_exchange client_names value must be listed in each API's consumers."
   }
 }

@@ -51,4 +51,10 @@ token_exchange = {
     "e00d965d-b6f6-4e9a-8310-a45d3afd35ff" = "8907e6a8-bde5-471b-bbf4-5116e51e503e" # amp-hmpps-client => amp-cpaccess-hmpps-sbox
     "2b567a2d-4fc6-408f-afbe-ee11b93bf5cd" = "f89ec8a4-edfe-4d82-9b2a-c014077cae37" # amp-case-readiness-client => amp-cpaccess-case-readiness-sbox
   }
+  # These clients must use their own subscription key, otherwise they get 403.
+  client_names = {
+    "378a2954-c99b-4f8d-a35b-e0e70ecd3ea5" = "amp-test-external-client"
+    "e00d965d-b6f6-4e9a-8310-a45d3afd35ff" = "amp-hmpps-client"
+    "2b567a2d-4fc6-408f-afbe-ee11b93bf5cd" = "amp-case-readiness-client"
+  }
 }
